@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JARVIS - Advanced AI Terminal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Consolas', 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background: radial-gradient(circle, #0c1a24 0%, #02080c 100%);
+            color: #00f2ff;
+            height: 100vh;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 40px;
+            overflow: hidden;
+        }
+
+        /* ഇടതുവശം: ജാർവിസ് കോർ */
+        .left-panel {
+            width: 45%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            letter-spacing: 8px;
+            margin-bottom: 30px;
+            text-shadow: 0 0 15px #00f2ff;
+            animation: textGlow 2s infinite alternate;
+        }
+
+        .jarvis-core {
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            border: 4px double #00f2ff;
+            box-shadow: 0 0 35px rgba(0, 242, 255, 0.5), inset 0 0 35px rgba(0, 242, 255, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .inner-core-1 {
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            border: 3px dashed #00f2ff;
+            animation: spinClockwise 12s linear infinite;
+            position: absolute;
+        }
+
+        .inner-core-2 {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            border: 2px dotted #00f2ff;
+            background: rgba(0, 242, 255, 0.05);
+            animation: spinCounterClockwise 6s linear infinite;
+            position: absolute;
+        }
+
+        /* വലതുവശം: ചാറ്റ് ടെർമിനൽ */
+        .right-panel {
+            width: 50%;
+            height: 80vh;
+            background: rgba(2, 12, 18, 0.8);
+            border: 1px solid #00f2ff;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .terminal-header {
+            border-bottom: 1px solid rgba(0, 242, 255, 0.3);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            color: #8ae4ff;
+        }
+
+        .chat-box {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .chat-box::-webkit-scrollbar {
+            width: 5px;
+        }
+        .chat-box::-webkit-scrollbar-thumb {
+            background: #00f2ff;
+            border-radius: 5px;
+        }
+
+        .msg {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 8px;
+            line-height: 1.4;
+            font-size: 0.95rem;
+        }
+
+        .user-msg {
+            background: rgba(0, 242, 255, 0.1);
+            border-left: 3px solid #00f2ff;
+            align-self: flex-end;
+            color: #fff;
+        }
+
+        .jarvis-msg {
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 3px solid #ff0055;
+            align-self: flex-start;
+            color: #8ae4ff;
+        }
+
+        .status-bar {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #fff;
+            text-align: center;
+            font-style: italic;
+        }
+
+        @keyframes spinClockwise { 100% { transform: rotate(360deg); } }
+        @keyframes spinCounterClockwise { 100% { transform: rotate(-360deg); } }
+        @keyframes textGlow { 0% { text-shadow: 0 0 10px #00f2ff; } 100% { text-shadow: 0 0 25px #00f2ff, 0 0 5px #fff; } }
+
+        .listening {
+            border-color: #ff0055 !important;
+            box-shadow: 0 0 45px rgba(255, 0, 85, 0.6), inset 0 0 35px rgba(255, 0, 85, 0.4) !important;
+        }
+        .listening .inner-core-1, .listening .inner-core-2 {
+            border-color: #ff0055 !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="left-panel">
+        <h1>J.A.R.V.I.S</h1>
+        <div class="jarvis-core" id="jarvisBtn">
+            <div class="inner-core-1"></div>
+            <div class="inner-core-2"></div>
+        </div>
+        <div class="status-bar" id="status">Click Core to Initialize</div>
+    </div>
+
+    <div class="right-panel">
+        <div class="terminal-header">> SYSTEM TERMINAL INTERFACE_</div>
+        <div class="chat-box" id="chatBox">
+            <div class="msg jarvis-msg">System Online. Welcome back, Boss Nandu. I am fully operational.</div>
+        </div>
+    </div>
+
+    <script>
+        const jarvisBtn = document.getElementById('jarvisBtn');
+        const status = document.getElementById('status');
+        const chatBox = document.getElementById('chatBox');
+
+        // ⚠️ ഇവിടെ നിങ്ങളുടെ Gemini API Key പേസ്റ്റ് ചെയ്യാൻ മറക്കരുത്
+        const GEMINI_API_KEY = "AQ.Ab8RN6JL-LJiv0P7RS6U16Wvxp2l6xvHmvfbLlAboQ-ZFoyVXw";
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        
+        if (!SpeechRecognition) {
+            status.innerText = "Speech Recognition not supported. Use Google Chrome.";
+        } else {
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+            recognition.interimResults = false;
+
+            function speak(text) {
+                window.speechSynthesis.cancel(); 
+                const utterance = new SpeechSynthesisUtterance(text);
+                window.speechSynthesis.speak(utterance);
+            }
+
+            // വെബ്സൈറ്റ് ലോഡ് ചെയ്യുമ്പോൾ തന്നെ ജാർവിസ് നിങ്ങളെ സ്വാഗതം ചെയ്യും
+            window.onload = () => {
+                setTimeout(() => {
+                    speak("Welcome back, Boss Nandu. I am fully operational.");
+                }, 1000);
+            };
+
+            function appendMessage(text, sender) {
+                const msgDiv = document.createElement('div');
+                msgDiv.classList.add('msg', `${sender}-msg`);
+                msgDiv.innerText = text;
+                chatBox.appendChild(msgDiv);
+                chatBox.scrollTop = chatBox.scrollHeight; 
+            }
+
+            jarvisBtn.addEventListener('click', () => {
+                recognition.start();
+            });
+
+            recognition.onstart = () => {
+                jarvisBtn.classList.add('listening');
+                status.innerText = "System Listening...";
+            };
+
+            recognition.onerror = () => {
+                status.innerText = "Failed to hear. Try again.";
+                jarvisBtn.classList.remove('listening');
+            };
+
+            recognition.onend = () => {
+                jarvisBtn.classList.remove('listening');
+                status.innerText = "Core Sleeping. Click to wake.";
+            };
+
+            recognition.onresult = (event) => {
+                const command = event.results[0][0].transcript;
+                appendMessage(command, 'user');
+                processCommand(command.toLowerCase());
+            };
+
+            function processCommand(cmd) {
+                // സംസാരിച്ച് ചോദിക്കുമ്പോൾ ജാർവിസ് മറുപടി നൽകുന്നത്
+                if (cmd.includes('hello') || cmd.includes('hey jarvis')) {
+                    const welcomeBack = "Hello Boss Nandu, ready and operational.";
+                    appendMessage(welcomeBack, 'jarvis');
+                    speak(welcomeBack);
+                } 
+                else if (cmd.includes('open youtube')) {
+                    appendMessage("Opening YouTube, Sir.", 'jarvis');
+                    speak("Opening YouTube, Sir.");
+                    window.open('https://youtube.com', '_blank');
+                } 
+                else if (cmd.includes('open google')) {
+                    appendMessage("Opening Google, Sir.", 'jarvis');
+                    speak("Opening Google, Sir.");
+                    window.open('https://google.com', '_blank');
+                }
+                else if (cmd.includes('time')) {
+                    const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                    appendMessage(`The current time is ${time}, Sir.`, 'jarvis');
+                    speak(`The current time is ${time}`);
+                }
+                else {
+                    askGemini(cmd);
+                }
+            }
+
+            async function askGemini(promptText) {
+                status.innerText = "Jarvis is thinking...";
+                
+                if(GEMINI_API_KEY === "YOUR_GEMINI_API_KEY_HERE") {
+                    const alertMsg = "API Key സെറ്റ് ചെയ്തിട്ടില്ല Boss Nandu! കോഡിൽ നിങ്ങളുടെ സ്വന്തം Gemini API key ചേർത്താൽ ഞാൻ കട്ട ബുദ്ധിയുള്ളവനാകും.";
+                    appendMessage(alertMsg, 'jarvis');
+                    speak("Please configure the A.P.I key, Boss Nandu.");
+                    status.innerText = "Configuration Required";
+                    return;
+                }
+
+                // ജാർവിസിനോട് പേരെടുത്തു വിളിച്ച് സംസാരിക്കാൻ ആവശ്യപ്പെടുന്നു
+                const customPrompt = `You are JARVIS, the advanced AI assistant. Your boss is Nandu. Keep your responses short, highly intelligent, respectful, and crisp (1-2 sentences maximum). Always maintain the Jarvis persona. Answer this command: ${promptText}`;
+
+                try {
+                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: customPrompt }] }]
+                        })
+                    });
+
+                    const data = await response.json();
+                    const reply = data.candidates[0].content.parts[0].text;
+                    
+                    appendMessage(reply, 'jarvis');
+                    speak(reply);
+                    status.innerText = "System Ready";
+                } catch (error) {
+                    console.error(error);
+                    appendMessage("Apologies Boss Nandu, my connection to the core servers was interrupted.", 'jarvis');
+                    speak("Apologies Boss Nandu, my connection was interrupted.");
+                    status.innerText = "Connection Error";
+                }
+            }
+        }
+    </script>
+</body>
+</html>
